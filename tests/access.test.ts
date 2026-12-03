@@ -142,11 +142,11 @@ test("voice clone: off unless ALLOW_VOICE_CLONE is exactly true", () => {
   assert.equal(voiceCloneAllowed({ ALLOW_VOICE_CLONE: "true" }), true);
 });
 
-test("live features: production default is the owl's AI summary only", async () => {
+test("live features: nothing is live by default in production", async () => {
   const { liveFeatures, LIVE_FEATURES } = await import(
     "@/integrations/features"
   );
-  assert.deepEqual([...liveFeatures({ NODE_ENV: "production" })], ["ask"]);
+  assert.deepEqual([...liveFeatures({ NODE_ENV: "production" })], []);
   assert.equal(
     liveFeatures({ NODE_ENV: "development" }).size,
     LIVE_FEATURES.length,

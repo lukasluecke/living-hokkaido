@@ -43,6 +43,10 @@ Then `npm run dev` and open http://localhost:3000. Check the mode with
 `curl localhost:3000/api/ask` (it never returns the key). Each answer shows
 "AI summary (glm-5.3-flash)" in live mode.
 
+On a deploy, the AI summary is also off until `ask` is in `LIVE_FEATURES`
+(wrangler.jsonc sets `none`; src/integrations/features). Without it the owl
+gives the scripted answer from the cited claims, and no model is called.
+
 **CarbonForge (Hack Hokkaido access, active until Fri 27 Nov 23:59 JST).**
 Use the key from the organiser's "all your perks in one place" email:
 

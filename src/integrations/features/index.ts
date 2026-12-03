@@ -5,8 +5,9 @@
 //
 //   LIVE_FEATURES = ask,ask-voice,...   (comma list) | all | none
 //
-// Not set: only "ask" in a production build (the owl's AI summary, the core
-// visitor feature, rate limited in worker.ts), every feature in `next dev`.
+// Not set: none in a production build (Lukas, 2026-12-03: the live site spends
+// no credits; the owl gives its scripted, cited answers), every feature in
+// `next dev`.
 
 export const LIVE_FEATURES = [
   /** Ask the owl: AI summary of the cited claims (LLM). */
@@ -26,7 +27,7 @@ export const LIVE_FEATURES = [
 export type LiveFeature = (typeof LIVE_FEATURES)[number];
 
 /** On in a production build when LIVE_FEATURES is not set. */
-export const PRODUCTION_DEFAULT: readonly LiveFeature[] = ["ask"];
+export const PRODUCTION_DEFAULT: readonly LiveFeature[] = [];
 
 type Env = Record<string, string | undefined>;
 
