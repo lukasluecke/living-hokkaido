@@ -184,7 +184,7 @@ read on site, no URL. Locators name the Q number and the photo id.
 | Latin spellings of katakana (greetings, cise words, sap/sat/sak) | `romanised-by-us`, `greet-*`, `cise-plan` | Language review: spelling, region, recordings |
 | Quizzes `quiz-small-kana`, `quiz-full-adult`, `quiz-canoe`, `quiz-garden`, `quiz-ainu-today` | `small-kana`, `full-adult`, `canoe-pole`, `crops`, `panel-population` … | Check the paraphrases; distractor options state no fact |
 | Sequence `sequence-postwar` | `panel-association-1946`, `panel-tourism-1961`, `panel-reclaiming`, `rights-movement`, `recognition`, `upopoy` | Check the 1961 caption (small print) and the late-1960s wording |
-| Owl story and sakehe | `owl-kamuy`, `sakehe`, `owl-sakehe`, `telling-varies` | Ritual and oral-literature content, included in full (Lukas). Ask about crediting Suteno Orita and the museum; no recording is used |
+| Owl story and sakehe | `owl-kamuy`, `sakehe`, `owl-sakehe`, `telling-varies` | Ritual and oral-literature content, included in full (Lukas). Ask about crediting Suteno Orita and the museum; no recording is used. The refrain is voiced by an AI imitation (ElevenLabs, from the museum katakana text, `refrain: true`): Ainu reviewers must approve it or it goes silent (docs/PROVENANCE.md) |
 | Ukouk syllables, tonkori tune and tab | `ukouk-words`, `tonkori-tune` | Recordings belong to the preservation societies and to Ume Nishihira / Tomita Tomoko; the app plays only synthetic tones |
 | Canoe as a kamuy | `canoe-kamuy` | Ritual context, included in full |
 | Map `map-greetings` (Listening grove) | `greet-*` | Spot positions on the sketch map are our guesses for each named region |

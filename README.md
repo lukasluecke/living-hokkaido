@@ -48,13 +48,15 @@ npm run cf:preview   # build and run the Worker locally
 npm run cf:deploy    # build and deploy
 ```
 
-The R2 bucket `living-hokkaido-museum` must exist ([wrangler.jsonc](wrangler.jsonc)). Secrets are set with `npx wrangler secret put <NAME>`: `LLM_API_KEY`, and optionally `ELEVENLABS_API_KEY`, `LINKUP_API_KEY`, `ORCAROUTER_API_KEY`, `MUSEUM_ASSET_PASSWORD`.
+The R2 bucket `living-hokkaido-museum` must exist ([wrangler.jsonc](wrangler.jsonc)). Secrets are set with `npx wrangler secret put <NAME>`: `LLM_API_KEY`, and optionally `ELEVENLABS_API_KEY`, `LINKUP_API_KEY`, `ORCAROUTER_API_KEY`, `MUSEUM_ASSET_PASSWORD`, `CURATOR_PASSWORD`.
+
+**Paid routes.** The curator tools on `/contribute` (AI drafts, source research, voice memories) need a curator sign-in with `CURATOR_PASSWORD`; without that secret they are shut on a deploy and use the offline mock. The visitor routes (`/api/ask`, `/api/ask/listen`) and the password routes are rate limited per IP and in total by the Rate Limiting bindings in [wrangler.jsonc](wrangler.jsonc) ([`src/integrations/rate-limit/edge.ts`](src/integrations/rate-limit/edge.ts)). These limits are approximate, so also set a spend limit on each provider key. Voice cloning stays off unless `ALLOW_VOICE_CLONE=true`.
 
 ## Content provenance and limitations
 
 This is a hackathon demo. Some content is AI-generated, AI-assisted, illustrative or not yet reviewed by a curator (3D models, clips, voices, sounds, Japanese translations, draft claims). Every such item is listed in [docs/PROVENANCE.md](docs/PROVENANCE.md). The in-app labels for them are behind one switch, `SHOW_DISCLAIMERS` (build with `NEXT_PUBLIC_SHOW_DISCLAIMERS=1` to show them). In the finished product, every item goes through the curator approval flow ([docs/REVIEW.md](docs/REVIEW.md)) before it is shown as fact, and Ainu content also needs Ainu advisers. Ainu is a distinct language, not a Japanese dialect.
 
-The curator studio stores nothing on a server, and reviewer names are not authenticated. No trained model or measured improvement is claimed.
+The curator studio stores nothing on our server, and reviewer names are not authenticated (one shared curator password, no personal accounts). Audio sent for dubbing stays on the ElevenLabs account until it is deleted there. No trained model or measured improvement is claimed.
 
 ## License
 

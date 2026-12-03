@@ -1,9 +1,17 @@
 import { translationGate } from "@/domain/voice-memory";
 import { voiceMemoryProvider } from "@/integrations/voice-memory";
-import { audioFrom, bad, translateFields } from "../shared";
+import {
+  audioFrom,
+  bad,
+  curatorOnly,
+  translateFields,
+  voiceCloneAllowed,
+} from "../shared";
 
 /** Start one translation. Consent and the Ainu rule are checked here too. */
 export async function POST(request: Request) {
+  const denied = await curatorOnly(request);
+  if (denied) return denied;
   const form = await request.formData().catch(() => null);
   if (!form) return bad("Send multipart form data.");
   const audio = audioFrom(form);
@@ -18,7 +26,12 @@ export async function POST(request: Request) {
     containsAinu: f.data.containsAinu,
     consent: {
       translation: f.data.translationConsent,
-      voiceClone: f.data.voiceCloneConsent,
+      // Cloning stays off unless the server allows it (ALLOW_VOICE_CLONE).
+      voiceClone: voiceCloneAllowed()
+        ? f.data.voiceCloneConsent
+        : f.data.voiceCloneConsent === "granted"
+          ? ("pending" as const)
+          : f.data.voiceCloneConsent,
     },
   };
   const gate = translationGate(req);

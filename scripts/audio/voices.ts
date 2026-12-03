@@ -1,7 +1,8 @@
 // Generates the owl's AI voice lines with ElevenLabs text to speech:
 // the owl guide lines (src/content/bark-to-cloth/guide.ts) and the English
 // lines of the two owl-read stories. The owl is a fictional guide; these are
-// AI voices, labelled as such in the UI. The Ainu refrain is never voiced.
+// AI voices, labelled as such in the UI. The Ainu refrain is voiced only when
+// the story activity opts in (`refrain: true`); see docs/PROVENANCE.md.
 //
 //   npm run audio:voices [-- owl story-owl]   # reads ELEVENLABS_API_KEY
 //   from the environment or from .env.local (never committed)

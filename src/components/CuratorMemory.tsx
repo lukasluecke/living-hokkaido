@@ -338,8 +338,9 @@ export default function CuratorMemory() {
           {provider === "mock"
             ? "Offline mock: no transcription, translation or voice is made. Text is marked as not translated."
             : "Live: audio is sent to the provider only after the consent checks below."}{" "}
-          Nothing is stored online. No sign-in in this demo; production needs a
-          curator role.
+          Live calls need the curator sign-in above. This page stores nothing,
+          but the provider keeps the uploaded audio and the dub on its own
+          account until they are deleted there (docs/VOICE-MEMORIES.md).
         </p>
         <fieldset disabled={withdrawn}>
           <legend>1 · Curator</legend>
@@ -639,7 +640,7 @@ export default function CuratorMemory() {
               setClip(null);
               setConsentClip(null);
               setStatus(
-                "Withdrawn. The recording, consent clip and translations were removed from this tab.",
+                "Withdrawn. The recording, consent clip and translations were removed from this tab. Jobs already sent to the provider stay on its account until deleted there.",
               );
             }}
           >

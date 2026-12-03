@@ -12,6 +12,7 @@ import {
   mockDraft,
   parseIngestReply,
 } from "@/domain/ingest";
+import { CURATOR_NOTICE, curatorAccess } from "@/integrations/curator";
 import { guardedModel, guardStatus } from "@/integrations/guard";
 import { chatModel } from "@/integrations/llm";
 import { researchAvailable } from "@/integrations/research";
@@ -21,9 +22,10 @@ export const dynamic = "force-dynamic";
 const model = () => guardedModel() ?? chatModel();
 
 /** Which mode is active. Never returns a key. */
-export async function GET() {
+export async function GET(request: Request) {
   const m = model();
   return Response.json({
+    curator: await curatorAccess(request),
     live: !!m,
     provider: m?.id ?? "none",
     model: m?.model ?? null,
@@ -68,6 +70,15 @@ export async function POST(request: Request) {
       mockDraft(
         req,
         "Mock draft: no AI model on the server. Each claim is one sentence of the source.",
+      ),
+    );
+  // The model costs credits: only a curator session may call it (issue 152).
+  const access = await curatorAccess(request);
+  if (access !== "open")
+    return reply(
+      mockDraft(
+        req,
+        `Mock draft: ${CURATOR_NOTICE[access]} Each claim is one sentence of the source.`,
       ),
     );
   try {
