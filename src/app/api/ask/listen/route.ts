@@ -2,13 +2,16 @@
 //   GET  -> { available }  (false without ELEVENLABS_API_KEY: the UI hides the mic)
 //   POST multipart { audio, lang? } -> ProviderResult<{ text, lang }>
 // The recording is sent to ElevenLabs for transcription and not stored here.
+import { featureOn } from "@/integrations/features";
 import { voiceMemoryProvider } from "@/integrations/voice-memory";
 import { bad, lang } from "../../voice-memory/shared";
 
 /** A spoken question is short; 2 MB is about 1 to 2 minutes of webm/opus. */
 const MAX_QUESTION_AUDIO_BYTES = 2 * 1024 * 1024;
 
-const live = () => voiceMemoryProvider().id === "elevenlabs";
+/** Off unless "ask-voice" is in LIVE_FEATURES: the UI then hides the mic. */
+const live = () =>
+  featureOn("ask-voice") && voiceMemoryProvider().id === "elevenlabs";
 
 export function GET() {
   return Response.json({ available: live() });

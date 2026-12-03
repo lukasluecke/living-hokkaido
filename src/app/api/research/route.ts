@@ -2,6 +2,7 @@
 // links only. A suggestion never becomes a claim or a citation by itself.
 import { z } from "zod";
 import { CURATOR_NOTICE, curatorAccess } from "@/integrations/curator";
+import { featureOn } from "@/integrations/features";
 import { suggestSources } from "@/integrations/research";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,15 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!featureOn("research"))
+    return Response.json(
+      {
+        mode: "unavailable",
+        notice: "Source research is off on this server (LIVE_FEATURES).",
+        suggestions: [],
+      },
+      { status: 503 },
+    );
   // Linkup costs credits: only a curator session may call it (issue 152).
   const access = await curatorAccess(request);
   if (access !== "open")

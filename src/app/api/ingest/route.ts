@@ -13,13 +13,16 @@ import {
   parseIngestReply,
 } from "@/domain/ingest";
 import { CURATOR_NOTICE, curatorAccess } from "@/integrations/curator";
+import { featureOn } from "@/integrations/features";
 import { guardedModel, guardStatus } from "@/integrations/guard";
 import { chatModel } from "@/integrations/llm";
 import { researchAvailable } from "@/integrations/research";
 
 export const dynamic = "force-dynamic";
 
-const model = () => guardedModel() ?? chatModel();
+/** The model, only when "ingest-ai" is in LIVE_FEATURES. */
+const model = () =>
+  featureOn("ingest-ai") ? (guardedModel() ?? chatModel()) : null;
 
 /** Which mode is active. Never returns a key. */
 export async function GET(request: Request) {
@@ -30,7 +33,7 @@ export async function GET(request: Request) {
     provider: m?.id ?? "none",
     model: m?.model ?? null,
     guard: guardStatus(),
-    research: researchAvailable(),
+    research: featureOn("research") && researchAvailable(),
   });
 }
 

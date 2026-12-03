@@ -86,13 +86,15 @@ A mic button next to the text box records a spoken question (MediaRecorder,
 max 30 s) and sends it to `POST /api/ask/listen`, which calls ElevenLabs
 speech to text (Scribe) with the server secret `ELEVENLABS_API_KEY`. The
 transcript is asked like a typed question. `GET /api/ask/listen` says whether
-the key is set; without it, or without recording support, the mic is hidden.
+the key is set and `ask-voice` is in `LIVE_FEATURES` (off by default on a
+deploy); otherwise, or without recording support, the mic is hidden.
 The recording is not stored. Set the key: `npx wrangler secret put
 ELEVENLABS_API_KEY` (the key needs the "Speech to Text" permission).
 
 ## Read more on the web (Linkup, optional)
 
-With `LINKUP_API_KEY` set (`npx wrangler secret put LINKUP_API_KEY`), the
+With `LINKUP_API_KEY` set (`npx wrangler secret put LINKUP_API_KEY`) and
+`ask-links` in `LIVE_FEATURES` (off by default on a deploy), the
 route also runs a Linkup search for the question, limited to heritage sites
 (`HERITAGE_DOMAINS` in `src/integrations/research`: Upopoy, the Foundation
 for Ainu Culture, the Hokkaido Museum and its collection database), and adds

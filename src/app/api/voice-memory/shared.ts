@@ -1,7 +1,13 @@
 // Request parsing for the voice-memory routes. Bounded sizes, zod at the edge.
 import { z } from "zod";
 import { MAX_MEMORY_AUDIO_BYTES } from "@/domain/voice-memory";
+import type { VoiceMemoryProvider } from "@/domain/voice-memory";
 import { CURATOR_NOTICE, curatorAccess } from "@/integrations/curator";
+import { featureOn } from "@/integrations/features";
+import {
+  mockVoiceMemory,
+  voiceMemoryProvider,
+} from "@/integrations/voice-memory";
 
 const lang = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 const consent = z.enum(["pending", "granted", "declined", "withdrawn"]);
@@ -41,5 +47,9 @@ export async function curatorOnly(request: Request): Promise<Response | null> {
   const a = await curatorAccess(request);
   return a === "open" ? null : bad(CURATOR_NOTICE[a], 401);
 }
+
+/** The live provider only when "voice-memory" is in LIVE_FEATURES. */
+export const memoryProvider = (): VoiceMemoryProvider =>
+  featureOn("voice-memory") ? voiceMemoryProvider() : mockVoiceMemory;
 
 export { lang };

@@ -1,5 +1,10 @@
-import { voiceMemoryProvider } from "@/integrations/voice-memory";
-import { bad, curatorOnly, lang, voiceCloneAllowed } from "../../shared";
+import {
+  bad,
+  curatorOnly,
+  lang,
+  memoryProvider,
+  voiceCloneAllowed,
+} from "../../shared";
 
 /** Poll one translation job. ?lang=ja&clone=1 */
 export async function GET(
@@ -14,6 +19,6 @@ export async function GET(
   if (!l.success || !/^[\w-]{1,128}$/.test(jobId)) return bad("Invalid job.");
   const clone = url.searchParams.get("clone") === "1" && voiceCloneAllowed();
   return Response.json(
-    await voiceMemoryProvider().checkTranslation(jobId, l.data, clone),
+    await memoryProvider().checkTranslation(jobId, l.data, clone),
   );
 }
