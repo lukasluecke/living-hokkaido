@@ -1,5 +1,4 @@
-import { voiceMemoryProvider } from "@/integrations/voice-memory";
-import { audioFrom, bad, curatorOnly, lang } from "../shared";
+import { audioFrom, bad, curatorOnly, lang, memoryProvider } from "../shared";
 
 export async function POST(request: Request) {
   const denied = await curatorOnly(request);
@@ -9,7 +8,7 @@ export async function POST(request: Request) {
   const audio = audioFrom(form);
   if (typeof audio === "string") return bad(audio);
   const l = lang.safeParse(form.get("lang"));
-  const result = await voiceMemoryProvider().transcribe({
+  const result = await memoryProvider().transcribe({
     audio,
     lang: l.success ? l.data : null,
   });

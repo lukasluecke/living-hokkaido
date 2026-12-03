@@ -14,6 +14,7 @@ import {
   parseLiveReply,
   scriptedAnswer,
 } from "@/domain/ask";
+import { featureOn } from "@/integrations/features";
 import { chatModel } from "@/integrations/llm";
 import {
   HERITAGE_DOMAINS,
@@ -23,9 +24,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
+/** The LLM, only when the "ask" feature is on (LIVE_FEATURES). */
+const askModel = () => (featureOn("ask") ? chatModel() : null);
+
 /** Which mode is active. Never returns the key. */
 export async function GET() {
-  const m = chatModel();
+  const m = askModel();
   return Response.json({
     live: !!m,
     provider: m?.id ?? "none",
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
 
 /** Linkup "read more" links. Links only; the model never sees them. */
 async function webLinks(question: string, signal: AbortSignal) {
-  if (!researchAvailable()) return [];
+  if (!featureOn("ask-links") || !researchAvailable()) return [];
   const r = await suggestSources(
     `Ainu culture, Hokkaido heritage: ${question}`,
     process.env,
@@ -72,12 +76,14 @@ async function answerFor(
   signal: AbortSignal,
 ): Promise<AskAnswer> {
   const pack = defaultPack;
-  const model = chatModel();
+  const model = askModel();
   if (!model)
     return scriptedAnswer(
       pack,
       req,
-      "Scripted answer: no LLM key on the server (keyword match, no AI).",
+      featureOn("ask")
+        ? "Scripted answer: no LLM key on the server (keyword match, no AI)."
+        : "Scripted answer: AI answers are off on this server (keyword match, no AI).",
     );
 
   const plan = livePlan(pack, req);

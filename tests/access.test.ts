@@ -141,3 +141,58 @@ test("voice clone: off unless ALLOW_VOICE_CLONE is exactly true", () => {
   assert.equal(voiceCloneAllowed({ ALLOW_VOICE_CLONE: "1" }), false);
   assert.equal(voiceCloneAllowed({ ALLOW_VOICE_CLONE: "true" }), true);
 });
+
+test("live features: nothing is live by default in production", async () => {
+  const { liveFeatures, LIVE_FEATURES } = await import(
+    "@/integrations/features"
+  );
+  assert.deepEqual([...liveFeatures({ NODE_ENV: "production" })], []);
+  assert.equal(
+    liveFeatures({ NODE_ENV: "development" }).size,
+    LIVE_FEATURES.length,
+  );
+  assert.deepEqual(
+    [...liveFeatures({ NODE_ENV: "production", LIVE_FEATURES: "none" })],
+    [],
+  );
+  assert.equal(
+    liveFeatures({ NODE_ENV: "production", LIVE_FEATURES: "all" }).size,
+    LIVE_FEATURES.length,
+  );
+  assert.deepEqual(
+    [
+      ...liveFeatures({
+        NODE_ENV: "development",
+        LIVE_FEATURES: " ask-voice, ASK ,bogus",
+      }),
+    ],
+    ["ask", "ask-voice"],
+  );
+});
+
+test("live features: an off feature calls no provider", async () => {
+  const { GET: listen } = await import("@/app/api/ask/listen/route");
+  const { GET: memory } = await import("@/app/api/voice-memory/route");
+  const saved = { ...process.env };
+  Object.assign(process.env, {
+    ELEVENLABS_API_KEY: "test-key",
+    LIVE_FEATURES: "ask",
+  });
+  try {
+    const l = (await (await listen()).json()) as { available: boolean };
+    assert.equal(l.available, false);
+    const m = (await (
+      await memory(new Request("https://example.test/api/voice-memory"))
+    ).json()) as { provider: string };
+    assert.equal(m.provider, "mock");
+    process.env.LIVE_FEATURES = "ask-voice,voice-memory";
+    assert.equal(
+      ((await (await listen()).json()) as { available: boolean }).available,
+      true,
+    );
+  } finally {
+    for (const k of ["ELEVENLABS_API_KEY", "LIVE_FEATURES"])
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+  }
+});

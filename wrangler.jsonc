@@ -34,5 +34,9 @@
   // LLM_API_KEY, optional ELEVENLABS_API_KEY,
   // MUSEUM_ASSET_PASSWORD (demo password for museum captures), optional
   // ORCAROUTER_API_KEY (ingestion guard) and LINKUP_API_KEY (source research).
-  "vars": { "LLM_PROVIDER": "carbonforge" }
+  // LIVE_FEATURES: which features may spend provider credits
+  // (src/integrations/features). "none": the live site spends no credits and
+  // the owl gives scripted, cited answers. Names: ask, ask-links, ask-voice,
+  // ingest-ai, research, voice-memory, or "all".
+  "vars": { "LLM_PROVIDER": "carbonforge", "LIVE_FEATURES": "none" }
 }

@@ -1,9 +1,9 @@
 import { translationGate } from "@/domain/voice-memory";
-import { voiceMemoryProvider } from "@/integrations/voice-memory";
 import {
   audioFrom,
   bad,
   curatorOnly,
+  memoryProvider,
   translateFields,
   voiceCloneAllowed,
 } from "../shared";
@@ -36,5 +36,5 @@ export async function POST(request: Request) {
   };
   const gate = translationGate(req);
   if (!gate.ok) return bad(gate.reason, 403);
-  return Response.json(await voiceMemoryProvider().startTranslation(req));
+  return Response.json(await memoryProvider().startTranslation(req));
 }
