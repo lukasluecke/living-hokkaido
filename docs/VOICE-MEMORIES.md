@@ -14,7 +14,10 @@ no key exists yet. Nothing in this feature has been verified with real audio.
 
 1. `/contribute` → "Curator memories" (`src/components/CuratorMemory.tsx`).
 2. Curator: name, role, authorization record, "I am an authorized curator".
-   No sign-in in the demo. Production needs a curator role (for example Clerk).
+   Live provider calls need the curator sign-in at the top of `/contribute`
+   (`CURATOR_PASSWORD`, one shared password, cookie for 12 hours). Without
+   the secret, a deploy shuts these routes; `next dev` leaves them open.
+   Production needs personal curator accounts (for example Clerk).
 3. Object and language. "Contains Ainu words" or language `ain` marks the
    memory as a draft for the later review pass (prototype: not blocked).
 4. Consent, three separate choices: keep and play the recording; translate by
@@ -107,10 +110,15 @@ memories in two or three languages, Starter or Creator is enough.
 ## Limits and open items
 
 - Not verified live. First live run: one short, non-sensitive test recording.
-- Nothing is stored online. Export JSON + files go into the pack by hand.
+- Nothing is stored on our server. Export JSON + files go into the pack by
+  hand. The uploaded audio and the dub stay on the ElevenLabs account until
+  they are deleted there; Withdraw clears only the browser tab.
+- Voice cloning is off on the server unless `ALLOW_VOICE_CLONE=true`. The
+  spoken-consent clip is checked only in the browser and no consent record
+  is stored, so the form field alone never turns cloning on.
 - Dubbed audio comes back as a data URL; long recordings make large responses.
 - Translation text comes from the dubbing transcript (SRT), not a separate
   translation model.
-- Production needs: curator auth, private storage for audio and consent
+- Production needs: personal curator accounts, private storage for audio and consent
   records, a withdrawal job that deletes provider-side voices and dubs, and a
   review step before anything reaches `memories`.

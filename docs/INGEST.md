@@ -66,7 +66,9 @@ Set the keys as Cloudflare secrets (`wrangler secret put …`), like
   project files was transcribed this way).
 - Nothing is stored, nothing is published online, reviewer names are not
   authenticated. The export goes to a teammate, who adds it to
-  `src/content` by hand. Production needs server-side review, auth and
+  `src/content` by hand. AI drafts and source research need the curator
+  sign-in (`CURATOR_PASSWORD`); without it they use the mock draft and no
+  suggestions. Production needs server-side review, personal accounts and
   storage (ARCHITECTURE.md).
 - Museum panel text is not shipped in the app (docs/research/…/RIGHTS.md),
   so the built-in test inputs are original team text. To demo with a real

@@ -12,7 +12,26 @@
   "r2_buckets": [
     { "binding": "MUSEUM_ASSETS", "bucket_name": "living-hokkaido-museum" }
   ],
-  // Secrets (set with `wrangler secret put`): LLM_API_KEY, optional ELEVENLABS_API_KEY,
+  // Rate limits for paid and password routes (worker.ts,
+  // src/integrations/rate-limit/edge.ts). Approximate, per Cloudflare
+  // location. CLIENT: per IP and route group (20 asks, 10 voice questions,
+  // 10 curator calls or 5 unlock tries a minute). ALL: every caller of a
+  // route group together. Each namespace_id must be unique in the account.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMIT_CLIENT",
+      "namespace_id": "1521",
+      "simple": { "limit": 20, "period": 60 }
+    },
+    {
+      "name": "RATE_LIMIT_ALL",
+      "namespace_id": "1522",
+      "simple": { "limit": 300, "period": 60 }
+    }
+  ],
+  // Secrets (set with `wrangler secret put`): CURATOR_PASSWORD (curator tools
+  // on /contribute; without it the paid curator routes are shut),
+  // LLM_API_KEY, optional ELEVENLABS_API_KEY,
   // MUSEUM_ASSET_PASSWORD (demo password for museum captures), optional
   // ORCAROUTER_API_KEY (ingestion guard) and LINKUP_API_KEY (source research).
   "vars": { "LLM_PROVIDER": "carbonforge" }

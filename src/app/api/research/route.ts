@@ -1,6 +1,7 @@
 // Source suggestions for the reviewer (docs/INGEST.md), via Linkup. Returns
 // links only. A suggestion never becomes a claim or a citation by itself.
 import { z } from "zod";
+import { CURATOR_NOTICE, curatorAccess } from "@/integrations/curator";
 import { suggestSources } from "@/integrations/research";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,13 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  // Linkup costs credits: only a curator session may call it (issue 152).
+  const access = await curatorAccess(request);
+  if (access !== "open")
+    return Response.json(
+      { mode: "unavailable", notice: CURATOR_NOTICE[access], suggestions: [] },
+      { status: 401 },
+    );
   const raw = await request.text().catch(() => "");
   if (raw.length > 4_000)
     return Response.json({ error: "Request too large." }, { status: 413 });
